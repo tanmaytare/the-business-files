@@ -1,0 +1,12 @@
+# Output & temporary media
+output/
+__pycache__/
+*.pyc
+.env
+*.wav
+*.tmp
+
+# Keep folder structure & logs
+!assets/music/.gitkeep
+!data/history.json
+!data/publish_log.csv

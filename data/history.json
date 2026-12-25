@@ -1,0 +1,36 @@
+[
+  {
+    "episode_label": "FILE 001",
+    "date": "2026-12-25",
+    "slug": "zerodha-zero-funding-empire",
+    "title": "How Zerodha Built a Profit Empire with Zero Funding",
+    "category": "Indian Startups",
+    "caption": "Zero VC funding. Zero celebrity ads. Phir bhi India ke sabse profitable startups mein se ek. Zerodha ne jo strategy use ki, woh har founder ko seekhni chahiye.",
+    "hashtags": [
+      "#TheBusinessFiles",
+      "#Zerodha",
+      "#IndianStartups",
+      "#NithinKamath",
+      "#BusinessStory",
+      "#Hinglish",
+      "#StockMarketIndia",
+      "#FinanceReels"
+    ],
+    "script_source": "curated_forced",
+    "visual_sources": {
+      "pexels": 0,
+      "wikimedia": 1,
+      "graphic": 6
+    },
+    "voice": "en-IN-PrabhatNeural",
+    "duration_seconds": 61.08,
+    "video_path": "output\\2026-12-25_zerodha-zero-funding-empire\\reel.mp4",
+    "thumbnail_path": "output\\2026-12-25_zerodha-zero-funding-empire\\thumbnail.jpg",
+    "script_path": "output\\2026-12-25_zerodha-zero-funding-empire\\script.md",
+    "caption_path": "output\\2026-12-25_zerodha-zero-funding-empire\\caption.txt",
+    "subtitles_path": "output\\2026-12-25_zerodha-zero-funding-empire\\subtitles.ass",
+    "file_size_mb": 11.24,
+    "created_at_utc": "2026-12-25T19:54:27+00:00",
+    "publishing": {}
+  }
+]

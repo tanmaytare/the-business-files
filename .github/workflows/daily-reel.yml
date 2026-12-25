@@ -1,0 +1,154 @@
+name: Daily Reel - The Business Files
+
+on:
+  schedule:
+    # 9:00 AM IST = 03:30 UTC every day
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Optional curated story slug (leave empty for automatic daily pick)"
+        required: false
+        default: ""
+      skip_publish:
+        description: "Skip auto-publishing (review mode)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  daily-reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install FFmpeg & fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate daily Reel (video + script + caption)
+        env:
+          BRAND_NAME: ${{ vars.BRAND_NAME || 'THE BUSINESS FILES' }}
+          TTS_VOICE: ${{ vars.TTS_VOICE || 'en-IN-PrabhatNeural' }}
+          TTS_RATE: ${{ vars.TTS_RATE || '+22%' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PUBLISH_ENABLED: "false"
+        run: |
+          if [ -n "${{ github.event.inputs.slug }}" ]; then
+            python run.py --no-publish --slug "${{ github.event.inputs.slug }}"
+          else
+            python run.py --no-publish
+          fi
+
+      - name: Read generated episode metadata
+        id: meta
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          from pathlib import Path
+          m = json.loads(Path("output/latest.json").read_text(encoding="utf-8"))
+          out_dir = str(Path(m["video_path"]).parent)
+          print(f"date={m['date']}")
+          print(f"slug={m['slug']}")
+          print(f"title={m['title']}")
+          print(f"episode={m['episode_label']}")
+          print(f"duration={m['duration_seconds']}")
+          print(f"out_dir={out_dir}")
+          print(f"video_path={m['video_path']}")
+          print(f"thumb_path={m['thumbnail_path']}")
+          print(f"script_path={m['script_path']}")
+          print(f"caption_path={m['caption_path']}")
+          print(f"tag=reel-{m['date']}-{m['slug']}")
+          PY
+
+      - name: Upload video package as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.tag }}
+          path: |
+            ${{ steps.meta.outputs.video_path }}
+            ${{ steps.meta.outputs.thumb_path }}
+            ${{ steps.meta.outputs.script_path }}
+            ${{ steps.meta.outputs.caption_path }}
+            ${{ steps.meta.outputs.out_dir }}/metadata.json
+            ${{ steps.meta.outputs.out_dir }}/subtitles.ass
+          retention-days: 30
+
+      - name: Create GitHub Release for easy review & download
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          TITLE="${{ steps.meta.outputs.episode }}: ${{ steps.meta.outputs.title }}"
+          gh release delete "$TAG" -y 2>/dev/null || true
+          gh release create "$TAG" \
+            "${{ steps.meta.outputs.video_path }}" \
+            "${{ steps.meta.outputs.thumb_path }}" \
+            "${{ steps.meta.outputs.script_path }}" \
+            "${{ steps.meta.outputs.caption_path }}" \
+            --title "$TITLE" \
+            --notes-file "${{ steps.meta.outputs.caption_path }}"
+          VIDEO_URL=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name=="reel.mp4") | .url')
+          echo "video_url=$VIDEO_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Publish to YouTube Shorts, Instagram Reels & Facebook Reels
+        if: vars.PUBLISH_ENABLED == 'true' && github.event.inputs.skip_publish != 'true'
+        env:
+          PUBLISH_ENABLED: "true"
+          PUBLIC_VIDEO_URL: ${{ steps.release.outputs.video_url }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python run.py --publish-latest
+
+      - name: Commit updated history & publishing logs
+        run: |
+          git config user.name "The Business Files Bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/history.json data/publish_log.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "Log ${{ steps.meta.outputs.episode }} (${{ steps.meta.outputs.slug }})"
+            git push
+          fi
+
+      - name: Open GitHub Issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh issue create \
+            --title "Daily Reel failed on $(date -u +%Y-%m-%d)" \
+            --body "The scheduled **The Business Files** Reel workflow failed.\n\nInspect logs here: $RUN_URL" \
+            || true
+          if [ -n "${{ secrets.TELEGRAM_BOT_TOKEN }}" ] && [ -n "${{ secrets.TELEGRAM_CHAT_ID }}" ]; then
+            curl -sS -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BOT_TOKEN }}/sendMessage" \
+              -d "chat_id=${{ secrets.TELEGRAM_CHAT_ID }}" \
+              --data-urlencode "text=❌ The Business Files daily workflow failed! Logs: $RUN_URL" \
+              || true
+          fi
