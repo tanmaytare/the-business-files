@@ -32,5 +32,41 @@
     "file_size_mb": 11.24,
     "created_at_utc": "2026-12-25T19:54:27+00:00",
     "publishing": {}
+  },
+  {
+    "episode_label": "FILE 002",
+    "date": "2026-12-26",
+    "slug": "rolex-artificial-scarcity-secret",
+    "title": "Why Rolex Secretly Restricts Its Own Supply",
+    "category": "Billionaire Stories",
+    "caption": "Showroom mein watch khali hoti hai, par sales staff kehte hain 'For Exhibition Only'. Janiye Rolex ki scarcity game ka asli math.",
+    "hashtags": [
+      "#TheBusinessFiles",
+      "#Rolex",
+      "#LuxuryBusiness",
+      "#BillionaireMindset",
+      "#MarketingPsychology",
+      "#CompanySecrets",
+      "#Hinglish"
+    ],
+    "script_source": "curated_bank",
+    "visual_sources": {
+      "unsplash": 4,
+      "pixabay": 0,
+      "pexels": 0,
+      "openverse": 0,
+      "wikimedia": 0,
+      "graphic": 2
+    },
+    "voice": "edge-tts",
+    "duration_seconds": 54.62,
+    "video_path": "output/2026-12-26_rolex-artificial-scarcity-secret/reel.mp4",
+    "thumbnail_path": "output/2026-12-26_rolex-artificial-scarcity-secret/thumbnail.jpg",
+    "script_path": "output/2026-12-26_rolex-artificial-scarcity-secret/script.md",
+    "caption_path": "output/2026-12-26_rolex-artificial-scarcity-secret/caption.txt",
+    "subtitles_path": "output/2026-12-26_rolex-artificial-scarcity-secret/subtitles.ass",
+    "file_size_mb": 10.12,
+    "created_at_utc": "2026-12-26T11:30:13+00:00",
+    "publishing": {}
   }
 ]
