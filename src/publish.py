@@ -53,7 +53,7 @@ def publish_youtube_shorts(video_path: Path, story: dict[str, Any]) -> str:
         },
         timeout=30,
     )
-    token_resp.raise_for_status()
+    _check_resp(token_resp, "YouTube token")
     access_token = token_resp.json()["access_token"]
 
     title = f"{story['title']} #Shorts"[:100]
@@ -217,7 +217,11 @@ def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
     return video_id
 
 
-def publish_all(video_path: Path, story: dict[str, Any]) -> dict[str, str]:
+def publish_all(
+    video_path: Path,
+    story: dict[str, Any],
+    only_platforms: set[str] | None = None,
+) -> dict[str, str]:
     """Publish finished Reel across enabled platforms and log every success/failure."""
     slug = story["slug"]
     title = story["title"]
@@ -237,6 +241,9 @@ def publish_all(video_path: Path, story: dict[str, Any]) -> dict[str, str]:
     ]
 
     for platform, fn in targets:
+        if only_platforms and platform not in only_platforms:
+            print(f"[publish] {platform}: skipped (not in selected platforms).")
+            continue
         try:
             post_ref = fn()
             print(f"[publish] {platform}: SUCCESS -> {post_ref}")

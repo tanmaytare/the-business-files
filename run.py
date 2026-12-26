@@ -20,7 +20,10 @@ def main() -> int:
     parser.add_argument("--slug", default=None, help="Optional curated story slug to generate for testing.")
     parser.add_argument("--no-publish", action="store_true", help="Force skip publishing even if PUBLISH_ENABLED=true.")
     parser.add_argument("--publish-latest", action="store_true", help="Publish the most recently generated video in output/latest.json.")
+    parser.add_argument("--platforms", default="", help="Optional comma-separated subset: youtube_shorts,instagram_reels,facebook_reels")
     args = parser.parse_args()
+
+    only_platforms = {p.strip() for p in args.platforms.split(",") if p.strip()} or None
 
     config.ensure_dirs()
 
@@ -36,7 +39,7 @@ def main() -> int:
             "caption": meta.get("caption", ""),
             "hashtags": meta.get("hashtags", []),
         }
-        pub_results = publish_all(reel_path, story_stub)
+        pub_results = publish_all(reel_path, story_stub, only_platforms=only_platforms)
         failed = [k for k, v in pub_results.items() if v.startswith("failed")]
         if failed:
             send_telegram_message(
