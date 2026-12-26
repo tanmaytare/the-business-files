@@ -11,7 +11,7 @@ from src.publish import publish_all, send_telegram_message
 from src.storage import load_history, record_generation, save_run_bundle
 from src.topics import select_next_story
 from src.video import assemble_reel
-from src.visuals import generate_scene_visuals
+from src.visuals import generate_outro_frame, generate_scene_visuals
 from src.voice import generate_voiceover
 
 
@@ -72,7 +72,8 @@ def main() -> int:
     # 4. Collect visuals & generate documentary scene frames
     print(f"[3/6] Preparing visuals for {len(story['scenes'])} scenes...")
     scene_images, thumb_path, visual_stats = generate_scene_visuals(story, episode_label, out_dir)
-    print(f"      Visual sources: {visual_stats}")
+    outro_image = generate_outro_frame(out_dir, episode_label)
+    print(f"      Visual sources: {visual_stats} (+ branded outro)")
 
     # 5. Prepare background music
     print("[4/6] Preparing background music...")
@@ -89,6 +90,7 @@ def main() -> int:
         words=vo["words"],
         total_duration=duration,
         out_dir=out_dir,
+        outro_image=outro_image,
     )
     size_mb = reel_path.stat().st_size / (1024 * 1024)
     print(f"      Video created: {reel_path} ({size_mb:.2f} MB)")

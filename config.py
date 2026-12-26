@@ -12,6 +12,9 @@ BRAND_NAME = os.getenv("BRAND_NAME", "THE BUSINESS FILES").strip()
 OUTPUT_DIR = ROOT_DIR / "output"
 DATA_DIR = ROOT_DIR / "data"
 ASSETS_DIR = ROOT_DIR / "assets"
+BRAND_DIR = ASSETS_DIR / "brand"
+OUTRO_LOGO_PATH = BRAND_DIR / "logo_profile_icon.jpg"
+OUTRO_SECONDS = 3.0
 MUSIC_DIR = ASSETS_DIR / "music"
 
 HISTORY_FILE = DATA_DIR / "history.json"

@@ -278,9 +278,10 @@ def _make_cinematic_backdrop(scene_idx: int, total_scenes: int, photo: Image.Ima
         for px, py in pts[::3]:
             d.ellipse((px - 6, py - 6, px + 6, py + 6), fill=(245, 185, 66, 78))
 
-        # Large translucent scene watermark number
-        wm_font = _load_font(260, bold=True)
-        d.text((w - 310, 190), f"{scene_idx + 1:02d}", font=wm_font, fill=(255, 255, 255, 13))
+        # Large translucent scene watermark number (skip on outro frame)
+        if scene_idx >= 0:
+            wm_font = _load_font(260, bold=True)
+            d.text((w - 310, 190), f"{scene_idx + 1:02d}", font=wm_font, fill=(255, 255, 255, 13))
         canvas = Image.alpha_composite(canvas, overlay)
 
     return canvas
@@ -469,3 +470,103 @@ def generate_scene_visuals(
     thumb_path = out_dir / "thumbnail.jpg"
     Image.open(paths[0]).convert("RGB").save(thumb_path, format="JPEG", quality=92)
     return paths, thumb_path, stats
+
+
+def generate_outro_frame(out_dir: Path, episode_label: str) -> Path:
+    """Render a sleek 1080x1920 branded outro frame featuring the BF profile icon logo."""
+    w, h = config.VIDEO_WIDTH, config.VIDEO_HEIGHT
+    base = _make_cinematic_backdrop(scene_idx=-1, total_scenes=1, photo=None)
+
+    # Extra clean dark center focus so the gold logo pops cleanly
+    dim = Image.new("RGBA", (w, h), (8, 12, 20, 125))
+    base = Image.alpha_composite(base, dim)
+
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+
+    # Center circular logo emblem
+    logo_size = 460
+    lx = (w - logo_size) // 2
+    ly = 560
+
+    # Soft outer gold glow ring
+    for pad, alpha in ((28, 22), (16, 48), (6, 110)):
+        d.ellipse(
+            (lx - pad, ly - pad, lx + logo_size + pad, ly + logo_size + pad),
+            outline=(*config.ACCENT_GOLD, alpha),
+            width=4,
+        )
+
+    if config.OUTRO_LOGO_PATH.exists():
+        logo_img = Image.open(config.OUTRO_LOGO_PATH).convert("RGBA")
+        # Slight center zoom to crop outer margin evenly inside circle
+        crop_margin = int(min(logo_img.size) * 0.06)
+        side = min(logo_img.size) - crop_margin * 2
+        cx0 = (logo_img.width - side) // 2
+        cy0 = (logo_img.height - side) // 2
+        logo_img = logo_img.crop((cx0, cy0, cx0 + side, cy0 + side)).resize(
+            (logo_size, logo_size), Image.Resampling.LANCZOS
+        )
+        mask = Image.new("L", (logo_size, logo_size), 0)
+        ImageDraw.Draw(mask).ellipse((0, 0, logo_size, logo_size), fill=255)
+        layer.paste(logo_img, (lx, ly), mask)
+        d = ImageDraw.Draw(layer)
+    else:
+        # Fallback monogram circle if logo file is missing
+        d.ellipse((lx, ly, lx + logo_size, ly + logo_size), fill=(18, 24, 36, 255))
+        f_mono = _load_font(150, bold=True)
+        mb = d.textbbox((0, 0), "BF", font=f_mono)
+        d.text(
+            ((w - (mb[2] - mb[0])) // 2, ly + (logo_size - (mb[3] - mb[1])) // 2 - mb[1]),
+            "BF",
+            font=f_mono,
+            fill=(*config.ACCENT_GOLD, 255),
+        )
+
+    # Crisp gold rim around the logo circle
+    d.ellipse((lx, ly, lx + logo_size, ly + logo_size), outline=(*config.ACCENT_GOLD, 235), width=5)
+
+    # Brand wordmark
+    f_title = _load_font(62, bold=True)
+    brand = config.BRAND_NAME.upper()
+    tb = d.textbbox((0, 0), brand, font=f_title)
+    tx = (w - (tb[2] - tb[0])) // 2
+    ty = ly + logo_size + 78
+    d.text((tx + 2, ty + 3), brand, font=f_title, fill=(0, 0, 0, 180))
+    d.text((tx, ty), brand, font=f_title, fill=(*config.TEXT_WHITE, 255))
+
+    # Thin editorial gold divider (generous breathing room below text)
+    line_y = ty + tb[3] + 24
+    d.line([(w // 2 - 220, line_y), (w // 2 + 220, line_y)], fill=(*config.ACCENT_GOLD, 220), width=4)
+
+    # Tagline
+    f_tag = _load_font(30, bold=False)
+    tag = "NEW BUSINESS STORY EVERY DAY"
+    gb = d.textbbox((0, 0), tag, font=f_tag)
+    d.text(((w - (gb[2] - gb[0])) // 2, line_y + 34), tag, font=f_tag, fill=(210, 218, 232, 235))
+
+    # CTA Pill
+    f_cta = _load_font(32, bold=True)
+    cta = "FOLLOW  •  SAVE  •  SHARE"
+    cb = d.textbbox((0, 0), cta, font=f_cta)
+    cw, ch = cb[2] - cb[0], cb[3] - cb[1]
+    pill_y = line_y + 124
+    pad_x, pad_y = 48, 22
+    _draw_rounded_rect(
+        d,
+        ((w - cw) // 2 - pad_x, pill_y, (w + cw) // 2 + pad_x, pill_y + ch + pad_y * 2),
+        radius=44,
+        fill=(245, 185, 66, 255),
+    )
+    d.text(((w - cw) // 2, pill_y + pad_y - cb[1]), cta, font=f_cta, fill=(10, 14, 22, 255))
+
+    # Subtle archive stamp near bottom safe zone
+    f_foot = _load_font(24, bold=True)
+    stamp = f"{episode_label.upper()}  •  CASE CLOSED"
+    sb = d.textbbox((0, 0), stamp, font=f_foot)
+    d.text(((w - (sb[2] - sb[0])) // 2, 1690), stamp, font=f_foot, fill=(165, 175, 192, 190))
+
+    outro_path = out_dir / "scenes" / "outro.png"
+    outro_path.parent.mkdir(parents=True, exist_ok=True)
+    Image.alpha_composite(base, layer).convert("RGB").save(outro_path, format="PNG", optimize=True)
+    return outro_path

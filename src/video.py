@@ -169,8 +169,9 @@ def assemble_reel(
     words: list[dict[str, Any]],
     total_duration: float,
     out_dir: Path,
+    outro_image: Path | None = None,
 ) -> tuple[Path, Path]:
-    """Assemble full 9:16 documentary Reel with crossfades, progress bar, animated subtitles, and mixed audio."""
+    """Assemble full 9:16 documentary Reel with crossfades, branded outro, progress bar, animated subtitles, and mixed audio."""
     clips_dir = out_dir / "clips"
     clips_dir.mkdir(parents=True, exist_ok=True)
 
@@ -179,13 +180,23 @@ def assemble_reel(
     clip_durations: list[float] = []
 
     for i, (img, timing) in enumerate(zip(scene_images, scene_timings)):
-        # Extend each clip slightly (except last) to overlap cleanly across crossfade
-        extra = fade if i < len(scene_images) - 1 else 0.35
+        # Extend each clip to overlap cleanly across crossfade into next scene/outro
+        has_next = (i < len(scene_images) - 1) or (outro_image is not None)
+        extra = fade if has_next else 0.35
         dur = max(timing["duration"] + extra, 1.8)
         clip_path = clips_dir / f"clip_{i + 1:02d}.mp4"
         _render_scene_clip(img, dur, i, clip_path)
         clip_paths.append(clip_path)
         clip_durations.append(dur)
+
+    outro_extra = 0.0
+    if outro_image is not None and outro_image.exists():
+        outro_dur = config.OUTRO_SECONDS
+        outro_clip = clips_dir / "clip_outro.mp4"
+        _render_scene_clip(outro_image, outro_dur, len(clip_paths), outro_clip)
+        clip_paths.append(outro_clip)
+        clip_durations.append(outro_dur)
+        outro_extra = outro_dur - 0.15
 
     # Concatenate clips with smooth fade transitions via xfade
     stitched_path = clips_dir / "stitched.mp4"
@@ -232,21 +243,21 @@ def assemble_reel(
     ass_path = out_dir / "subtitles.ass"
     build_ass_subtitles(words, ass_path)
 
-    final_duration = total_duration + 0.35
+    final_duration = total_duration + (outro_extra if outro_extra > 0 else 0.35)
     reel_path = out_dir / "reel.mp4"
 
     # Combine:
     # 1) Animated top golden progress bar (slides left -> right smoothly across full duration)
     # 2) Burned-in animated kinetic ASS subtitles
-    # 3) Voiceover (normalized) + background music (ducked to ~13% with fade-out)
+    # 3) Voiceover (padded through outro silence) + background music (ducked to ~13%, stays through outro & fades out)
     fade_out_start = max(final_duration - 2.2, 0.5)
     filter_complex = (
         f"color=c=0xF5B942:s={config.VIDEO_WIDTH}x10:r={config.VIDEO_FPS}:d={final_duration:.2f}[bar];"
         f"[0:v][bar]overlay=x='-W+W*t/{final_duration:.2f}':y=0:shortest=1,"
         f"ass=subtitles.ass[vout];"
-        f"[1:a]loudnorm=I=-15:TP=-1.5:LRA=9[vo];"
-        f"[2:a]volume=0.13,afade=t=in:st=0:d=1.2,afade=t=out:st={fade_out_start:.2f}:d=2.2[bg];"
-        f"[vo][bg]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[aout]"
+        f"[1:a]loudnorm=I=-15:TP=-1.5:LRA=9,apad=whole_dur={final_duration:.2f}[vo];"
+        f"[2:a]volume=0.14,afade=t=in:st=0:d=1.2,afade=t=out:st={fade_out_start:.2f}:d=2.2[bg];"
+        f"[vo][bg]amix=inputs=2:duration=longest:dropout_transition=2:normalize=0[aout]"
     )
 
     _run_ffmpeg(
