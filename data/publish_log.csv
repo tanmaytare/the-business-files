@@ -2,3 +2,4 @@ timestamp_utc,slug,title,platform,status,post_id_or_url,error
 2026-12-26T18:48:05+00:00,zerodha-zero-funding-empire,How Zerodha Built a Profit Empire with Zero Funding,youtube_shorts,failed,,400 Client Error: Bad Request for url: https://oauth2.googleapis.com/token
 2026-12-26T18:48:49+00:00,zerodha-zero-funding-empire,How Zerodha Built a Profit Empire with Zero Funding,instagram_reels,success,18152269582585080,
 2026-12-26T18:48:57+00:00,zerodha-zero-funding-empire,How Zerodha Built a Profit Empire with Zero Funding,facebook_reels,success,4702570706642644,
+2026-12-26T19:05:00+00:00,zerodha-zero-funding-empire,How Zerodha Built a Profit Empire with Zero Funding,youtube_shorts,success,https://youtube.com/shorts/fpMZUMSbvwA,
