@@ -25,6 +25,96 @@ def _load_font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFo
     return ImageFont.load_default()
 
 
+def _fetch_unsplash_photo(query: str) -> Image.Image | None:
+    if not config.UNSPLASH_ACCESS_KEY:
+        return None
+    try:
+        resp = requests.get(
+            "https://api.unsplash.com/search/photos",
+            headers={
+                "Authorization": f"Client-ID {config.UNSPLASH_ACCESS_KEY}",
+                "User-Agent": USER_AGENT,
+            },
+            params={"query": query, "orientation": "portrait", "per_page": 3},
+            timeout=15,
+        )
+        resp.raise_for_status()
+        results = resp.json().get("results", [])
+        if not results:
+            return None
+        img_url = results[0]["urls"].get("regular") or results[0]["urls"].get("full")
+        if not img_url:
+            return None
+        img_resp = requests.get(img_url, headers={"User-Agent": USER_AGENT}, timeout=20)
+        img_resp.raise_for_status()
+        return Image.open(io.BytesIO(img_resp.content)).convert("RGB")
+    except Exception as exc:
+        print(f"[visuals] Unsplash skipped for '{query}': {exc}")
+        return None
+
+
+def _fetch_pixabay_photo(query: str) -> Image.Image | None:
+    if not config.PIXABAY_API_KEY:
+        return None
+    try:
+        resp = requests.get(
+            "https://pixabay.com/api/",
+            headers={"User-Agent": USER_AGENT},
+            params={
+                "key": config.PIXABAY_API_KEY,
+                "q": query,
+                "image_type": "photo",
+                "orientation": "vertical",
+                "safesearch": "true",
+                "per_page": 5,
+            },
+            timeout=15,
+        )
+        resp.raise_for_status()
+        hits = resp.json().get("hits", [])
+        if not hits:
+            return None
+        img_url = hits[0].get("largeImageURL") or hits[0].get("webformatURL")
+        if not img_url:
+            return None
+        img_resp = requests.get(img_url, headers={"User-Agent": USER_AGENT}, timeout=20)
+        img_resp.raise_for_status()
+        return Image.open(io.BytesIO(img_resp.content)).convert("RGB")
+    except Exception as exc:
+        print(f"[visuals] Pixabay skipped for '{query}': {exc}")
+        return None
+
+
+def _fetch_openverse_photo(query: str) -> Image.Image | None:
+    """Completely free, keyless open-licensed photo fallback (Openverse API)."""
+    try:
+        resp = requests.get(
+            "https://api.openverse.org/v1/images/",
+            headers={"User-Agent": USER_AGENT},
+            params={"q": query, "page_size": 5, "mature": "false"},
+            timeout=12,
+        )
+        resp.raise_for_status()
+        results = resp.json().get("results", [])
+        for item in results:
+            w = item.get("width") or 0
+            h = item.get("height") or 0
+            img_url = item.get("url")
+            if not img_url or (w and w < 600) or (h and h < 450):
+                continue
+            try:
+                img_resp = requests.get(img_url, headers={"User-Agent": USER_AGENT}, timeout=12)
+                img_resp.raise_for_status()
+                img = Image.open(io.BytesIO(img_resp.content)).convert("RGB")
+                if img.width >= 500 and img.height >= 400:
+                    return img
+            except Exception:
+                continue
+    except Exception as exc:
+        print(f"[visuals] Openverse skipped for '{query}': {exc}")
+    return None
+
+
 def _fetch_pexels_photo(query: str) -> Image.Image | None:
     if not config.PEXELS_API_KEY:
         return None
@@ -335,25 +425,32 @@ def generate_scene_visuals(
     episode_label: str,
     out_dir: Path,
 ) -> tuple[list[Path], Path, dict[str, int]]:
-    """Collect photos (Pexels -> Wikimedia -> bespoke motion graphic fallback) and render 1080x1920 frames."""
+    """Collect photos (Unsplash -> Pixabay -> Pexels -> Openverse -> Wikimedia -> bespoke cards) and render 1080x1920 frames."""
     scenes_dir = out_dir / "scenes"
     scenes_dir.mkdir(parents=True, exist_ok=True)
 
     paths: list[Path] = []
-    stats = {"pexels": 0, "wikimedia": 0, "graphic": 0}
+    stats = {"unsplash": 0, "pixabay": 0, "pexels": 0, "openverse": 0, "wikimedia": 0, "graphic": 0}
     total = len(story["scenes"])
+
+    providers = [
+        ("unsplash", _fetch_unsplash_photo),
+        ("pixabay", _fetch_pixabay_photo),
+        ("pexels", _fetch_pexels_photo),
+        ("openverse", _fetch_openverse_photo),
+        ("wikimedia", _fetch_wikimedia_photo),
+    ]
 
     for idx, scene in enumerate(story["scenes"]):
         query = scene.get("visual_query", story["title"])
-        photo = _fetch_pexels_photo(query)
-        if photo is not None:
-            stats["pexels"] += 1
-        else:
-            photo = _fetch_wikimedia_photo(query)
+        photo: Image.Image | None = None
+        for name, fetcher in providers:
+            photo = fetcher(query)
             if photo is not None:
-                stats["wikimedia"] += 1
-            else:
-                stats["graphic"] += 1
+                stats[name] += 1
+                break
+        if photo is None:
+            stats["graphic"] += 1
 
         frame_path = scenes_dir / f"scene_{idx + 1:02d}.png"
         _render_scene_frame(

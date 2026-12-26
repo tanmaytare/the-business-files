@@ -1,12 +1,91 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 from pathlib import Path
 from typing import Any
 
 import edge_tts
+import requests
 
 import config
+
+
+def _alignment_to_words(alignment: dict[str, Any]) -> list[dict[str, Any]]:
+    """Convert ElevenLabs character-level alignment arrays into word-level timestamps."""
+    chars = alignment.get("characters") or []
+    starts = alignment.get("character_start_times_seconds") or []
+    ends = alignment.get("character_end_times_seconds") or []
+    n = min(len(chars), len(starts), len(ends))
+    if n == 0:
+        return []
+
+    words: list[dict[str, Any]] = []
+    cur_chars: list[str] = []
+    w_start: float | None = None
+    w_end: float = 0.0
+
+    for i in range(n):
+        ch = chars[i]
+        if ch.isspace():
+            if cur_chars and w_start is not None:
+                token = "".join(cur_chars).strip()
+                if token:
+                    words.append({"text": token, "start": w_start, "end": w_end})
+                cur_chars = []
+                w_start = None
+        else:
+            if w_start is None:
+                w_start = float(starts[i])
+            w_end = float(ends[i])
+            cur_chars.append(ch)
+
+    if cur_chars and w_start is not None:
+        token = "".join(cur_chars).strip()
+        if token:
+            words.append({"text": token, "start": w_start, "end": w_end})
+
+    return words
+
+
+def _synthesize_elevenlabs(
+    text: str,
+    audio_path: Path,
+    voice_id: str,
+    model_id: str,
+) -> list[dict[str, Any]]:
+    """Generate Hinglish narration via ElevenLabs with exact character->word timestamps."""
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps"
+    resp = requests.post(
+        url,
+        headers={
+            "xi-api-key": config.ELEVENLABS_API_KEY,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        params={"output_format": "mp3_44100_128"},
+        json={
+            "text": text,
+            "model_id": model_id,
+            "voice_settings": {
+                "stability": 0.45,
+                "similarity_boost": 0.78,
+                "style": 0.25,
+                "use_speaker_boost": True,
+            },
+        },
+        timeout=90,
+    )
+    resp.raise_for_status()
+    payload = resp.json()
+
+    audio_b64 = payload.get("audio_base64")
+    if not audio_b64:
+        raise RuntimeError("ElevenLabs response missing audio_base64.")
+    audio_path.write_bytes(base64.b64decode(audio_b64))
+
+    alignment = payload.get("alignment") or payload.get("normalized_alignment") or {}
+    return _alignment_to_words(alignment)
 
 
 async def _synthesize_edge_tts(
@@ -125,16 +204,33 @@ def generate_voiceover(
     audio_path = out_dir / "voiceover.mp3"
 
     full_text = "  ".join(s["narration"].strip() for s in story["scenes"])
+    words: list[dict[str, Any]] = []
+    used_provider = "edge-tts"
 
-    words = asyncio.run(
-        _synthesize_edge_tts(
-            text=full_text,
-            audio_path=audio_path,
-            voice=config.TTS_VOICE,
-            rate=config.TTS_RATE,
-            volume=config.TTS_VOLUME,
+    # Prefer ElevenLabs (Viraj: FmBhnvP58BK0vz65OOj7) when ELEVENLABS_API_KEY is configured
+    if config.ELEVENLABS_API_KEY:
+        try:
+            print(f"      Using ElevenLabs voice {config.ELEVENLABS_VOICE_ID} ({config.ELEVENLABS_MODEL_ID})")
+            words = _synthesize_elevenlabs(
+                text=full_text,
+                audio_path=audio_path,
+                voice_id=config.ELEVENLABS_VOICE_ID,
+                model_id=config.ELEVENLABS_MODEL_ID,
+            )
+            used_provider = f"elevenlabs:{config.ELEVENLABS_VOICE_ID}"
+        except Exception as exc:
+            print(f"[voice] ElevenLabs failed ({exc}); falling back to edge-tts ({config.TTS_VOICE}).")
+
+    if used_provider == "edge-tts":
+        words = asyncio.run(
+            _synthesize_edge_tts(
+                text=full_text,
+                audio_path=audio_path,
+                voice=config.TTS_VOICE,
+                rate=config.TTS_RATE,
+                volume=config.TTS_VOLUME,
+            )
         )
-    )
 
     # Probe exact duration via ffmpeg stderr (no ffprobe dependency needed)
     from src.video import probe_audio_duration
@@ -159,4 +255,5 @@ def generate_voiceover(
         "words": words,
         "scene_timings": scene_timings,
         "full_text": full_text,
+        "provider": used_provider,
     }

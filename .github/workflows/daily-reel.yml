@@ -46,10 +46,15 @@ jobs:
       - name: Generate daily Reel (video + script + caption)
         env:
           BRAND_NAME: ${{ vars.BRAND_NAME || 'THE BUSINESS FILES' }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || 'FmBhnvP58BK0vz65OOj7' }}
+          ELEVENLABS_MODEL_ID: ${{ vars.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2' }}
           TTS_VOICE: ${{ vars.TTS_VOICE || 'en-IN-PrabhatNeural' }}
           TTS_RATE: ${{ vars.TTS_RATE || '+22%' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           PUBLISH_ENABLED: "false"
         run: |

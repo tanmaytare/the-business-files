@@ -104,7 +104,7 @@ def main() -> int:
         "hashtags": story.get("hashtags", []),
         "script_source": script_source,
         "visual_sources": visual_stats,
-        "voice": config.TTS_VOICE,
+        "voice": vo.get("provider", config.TTS_VOICE),
         "duration_seconds": round(duration, 2),
         "video_path": str(reel_path.relative_to(config.ROOT_DIR)),
         "thumbnail_path": str(thumb_path.relative_to(config.ROOT_DIR)),

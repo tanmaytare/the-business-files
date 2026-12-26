@@ -5,8 +5,8 @@ A simple, maintainable cloud pipeline that generates **one 45–60 second Hingli
 ## What It Does
 1. **Picks a unique business topic** (rotates across Indian Startups, Billionaire Stories, Business Success Stories, Company Secrets, Money & Finance, Business Rivalries & Mysteries) and avoids duplicates using `data/history.json`.
 2. **Writes a fact-based Hinglish documentary script** using **Gemini API** (when `GEMINI_API_KEY` is set) or the built-in curated story bank.
-3. **Generates a natural voiceover** via `edge-tts` (free Microsoft neural Indian voices) with word-level timestamps.
-4. **Collects relevant visuals** via Pexels HD API (optional `PEXELS_API_KEY`), Wikimedia Commons (free fallback), and custom dark editorial documentary cards with gold stats.
+3. **Generates a natural voiceover** via **ElevenLabs** (pre-configured for **Viraj** `FmBhnvP58BK0vz65OOj7` when `ELEVENLABS_API_KEY` is set) with exact word-level timestamps — automatically falling back to free `edge-tts` Indian neural voices if no key is set or quota runs out.
+4. **Collects relevant visuals** in priority order: **Unsplash API** (`UNSPLASH_ACCESS_KEY`) → **Pixabay API** (`PIXABAY_API_KEY`) → **Pexels API** (if already owned) → **Openverse** (free, no key needed) → **Wikimedia Commons** → custom dark editorial documentary cards with gold stats.
 5. **Renders the complete 9:16 MP4** with FFmpeg: smooth Ken Burns motion, crossfade transitions, top gold progress bar, kinetic word-highlighted animated subtitles, and subtle cinematic background music (custom MP3 from `assets/music/` or built-in copyright-free ambient score).
 6. **Saves everything** (`reel.mp4`, `script.md`, `caption.txt`, `subtitles.ass`, `thumbnail.jpg`, `metadata.json`) and logs every publish attempt in `data/publish_log.csv`.
 7. **Runs daily in the cloud** via GitHub Actions at `03:30 UTC` (**9:00 AM IST**), uploads every video to **GitHub Releases + Artifacts** for easy review, and opens a **GitHub Issue** (which emails you) if anything fails.
@@ -39,13 +39,18 @@ python run.py --no-publish
 ```
 Your generated video package will appear in `output/<date>_<slug>/`.
 
-## Enabling Unlimited AI Stories & Visuals (Free Tiers)
+## Enabling Unlimited AI Stories, Voice & Visuals
 Add these under **GitHub repo → Settings → Secrets and variables → Actions → Secrets**:
-- `GEMINI_API_KEY` — Free key from Google AI Studio (generates fresh daily fact-based Hinglish stories forever).
-- `PEXELS_API_KEY` — Free key from Pexels API (upgrades backgrounds to HD vertical stock photography).
+- `GEMINI_API_KEY` — Free key from https://aistudio.google.com/apikey (unlimited fresh daily fact-based Hinglish scripts).
+- `ELEVENLABS_API_KEY` — From https://elevenlabs.io/app/settings/api-keys (uses voice **Viraj** `FmBhnvP58BK0vz65OOj7` by default; falls back to free `edge-tts` automatically).
+- `UNSPLASH_ACCESS_KEY` — Free key from https://unsplash.com/oauth/applications (editorial stock photography).
+- `PIXABAY_API_KEY` — Free instant key from https://pixabay.com/api/docs/ (since Pexels paused new API keys).
+- `PEXELS_API_KEY` — Optional, only if you already have an existing Pexels key.
 
 Optional **Repository Variables**:
-- `TTS_VOICE` — e.g. `en-IN-PrabhatNeural` (default), `hi-IN-MadhurNeural`, `en-IN-NeerjaNeural`
+- `ELEVENLABS_VOICE_ID` — default `FmBhnvP58BK0vz65OOj7` (Viraj)
+- `ELEVENLABS_MODEL_ID` — default `eleven_multilingual_v2`
+- `TTS_VOICE` — fallback edge-tts voice (default `en-IN-PrabhatNeural`; try `hi-IN-MadhurNeural`)
 - `BRAND_NAME` — default `THE BUSINESS FILES`
 
 ## Enabling Automatic Publishing (Phase 2 — After Reviewing Videos)

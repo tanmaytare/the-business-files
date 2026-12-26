@@ -34,7 +34,10 @@ ACCENT_RED = (214, 69, 69)
 TEXT_WHITE = (245, 247, 250)
 TEXT_MUTED = (165, 175, 192)
 
-# Voice settings
+# Voice settings (ElevenLabs primary if key set, free edge-tts fallback)
+ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "").strip()
+ELEVENLABS_VOICE_ID = os.getenv("ELEVENLABS_VOICE_ID", "FmBhnvP58BK0vz65OOj7").strip()  # Viraj (Hindi/Hinglish)
+ELEVENLABS_MODEL_ID = os.getenv("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2").strip()
 TTS_VOICE = os.getenv("TTS_VOICE", "en-IN-PrabhatNeural").strip()
 TTS_RATE = os.getenv("TTS_RATE", "+22%").strip()
 TTS_VOLUME = "+0%"
@@ -52,6 +55,8 @@ NICHE_CATEGORIES = [
 # API keys & optional integrations
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+UNSPLASH_ACCESS_KEY = os.getenv("UNSPLASH_ACCESS_KEY", "").strip()
+PIXABAY_API_KEY = os.getenv("PIXABAY_API_KEY", "").strip()
 PEXELS_API_KEY = os.getenv("PEXELS_API_KEY", "").strip()
 
 # Publishing flags (kept disabled until video quality is verified)
