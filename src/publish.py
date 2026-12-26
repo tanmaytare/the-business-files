@@ -98,7 +98,7 @@ def publish_instagram_reels(public_video_url: str, story: dict[str, Any]) -> str
         )
 
     caption = f"{story['caption']}\n\n{' '.join(story.get('hashtags', []))}"
-    base = f"https://graph.facebook.com/v21.0/{config.INSTAGRAM_ACCOUNT_ID}"
+    base = f"https://graph.facebook.com/v27.0/{config.INSTAGRAM_ACCOUNT_ID}"
 
     # 1) Create REELS media container
     c_resp = requests.post(
@@ -118,7 +118,7 @@ def publish_instagram_reels(public_video_url: str, story: dict[str, Any]) -> str
     # 2) Poll container status until FINISHED
     for _ in range(24):
         st_resp = requests.get(
-            f"https://graph.facebook.com/v21.0/{creation_id}",
+            f"https://graph.facebook.com/v27.0/{creation_id}",
             params={"fields": "status_code", "access_token": config.META_ACCESS_TOKEN},
             timeout=30,
         )
@@ -148,7 +148,7 @@ def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
         )
 
     description = f"{story['caption']}\n\n{' '.join(story.get('hashtags', []))}"
-    base = f"https://graph.facebook.com/v21.0/{config.FACEBOOK_PAGE_ID}/video_reels"
+    base = f"https://graph.facebook.com/v27.0/{config.FACEBOOK_PAGE_ID}/video_reels"
 
     # 1) Start upload session
     start_resp = requests.post(
@@ -161,7 +161,7 @@ def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
 
     # 2) Provide hosted public video URL
     up_resp = requests.post(
-        f"https://rupload.facebook.com/video-upload/v21.0/{video_id}",
+        f"https://rupload.facebook.com/video-upload/v27.0/{video_id}",
         headers={
             "Authorization": f"OAuth {config.META_ACCESS_TOKEN}",
             "file_url": public_video_url,
