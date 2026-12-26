@@ -50,8 +50,13 @@ def main() -> int:
         return 0
 
     today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    episode_num = len(load_history()) + 1
-    episode_label = f"FILE {episode_num:03d}"
+    history = load_history()
+    matched = next((r for r in history if args.slug and r.get("slug") == args.slug), None)
+    if matched and matched.get("episode_label"):
+        episode_label = matched["episode_label"]
+    else:
+        episode_num = len(history) + 1
+        episode_label = f"FILE {episode_num:03d}"
 
     print(f"=== {config.BRAND_NAME} | {episode_label} | {today_str} ===")
 
