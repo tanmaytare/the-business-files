@@ -439,7 +439,14 @@ def _extract_json_block(raw: str) -> dict[str, Any]:
     end = raw.rfind("}")
     if start == -1 or end == -1:
         raise ValueError("Model response did not contain valid JSON.")
-    return json.loads(raw[start : end + 1])
+    candidate = raw[start : end + 1]
+    try:
+        return json.loads(candidate)
+    except json.JSONDecodeError:
+        # Clean common LLM JSON quirks: trailing commas before } or ] and control chars
+        repaired = re.sub(r",\s*([}\]])", r"\1", candidate)
+        repaired = repaired.replace("\r\n", "\\n").replace("\t", " ")
+        return json.loads(repaired)
 
 
 def generate_story_with_gemini(category: str, avoid_titles: list[str]) -> dict[str, Any]:
@@ -492,7 +499,8 @@ Return STRICT JSON only with this exact shape:
         json={
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
-                "temperature": 0.7,
+                "temperature": 0.65,
+                "maxOutputTokens": 2048,
                 "responseMimeType": "application/json",
             },
         },
@@ -525,18 +533,19 @@ def select_next_story(force_slug: str | None = None) -> tuple[dict[str, Any], st
             if item["slug"] == force_slug:
                 return dict(item), "curated_forced"
 
-    # Prefer Gemini AI when key is configured
+    # Prefer Gemini AI when key is configured (up to 2 attempts for resilience)
     if config.GEMINI_API_KEY:
-        try:
-            story = generate_story_with_gemini(category, avoid_titles)
-            if story["slug"] not in seen:
-                return story, f"gemini:{config.GEMINI_MODEL}"
-            # Retry once with explicit uniqueness nudge
-            story = generate_story_with_gemini(category, avoid_titles + [story["title"]])
-            if story["slug"] not in seen:
-                return story, f"gemini:{config.GEMINI_MODEL}"
-        except Exception as exc:
-            print(f"[topics] Gemini generation failed ({exc}); falling back to curated bank.")
+        last_err: Exception | None = None
+        for attempt in range(2):
+            try:
+                story = generate_story_with_gemini(category, avoid_titles)
+                if story["slug"] not in seen:
+                    return story, f"gemini:{config.GEMINI_MODEL}"
+                avoid_titles = avoid_titles + [story["title"]]
+            except Exception as exc:
+                last_err = exc
+                print(f"[topics] Gemini attempt {attempt + 1} failed: {exc}")
+        print(f"[topics] Gemini generation failed ({last_err}); falling back to curated bank.")
 
     # Curated bank fallback (prefer matching category first, then any unused)
     unused = [s for s in CURATED_STORIES if s["slug"] not in seen]

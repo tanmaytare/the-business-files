@@ -76,7 +76,8 @@ def _synthesize_elevenlabs(
         },
         timeout=90,
     )
-    resp.raise_for_status()
+    if not resp.ok:
+        raise RuntimeError(f"HTTP {resp.status_code}: {resp.text[:300]}")
     payload = resp.json()
 
     audio_b64 = payload.get("audio_base64")
@@ -222,15 +223,29 @@ def generate_voiceover(
             print(f"[voice] ElevenLabs failed ({exc}); falling back to edge-tts ({config.TTS_VOICE}).")
 
     if used_provider == "edge-tts":
-        words = asyncio.run(
-            _synthesize_edge_tts(
-                text=full_text,
-                audio_path=audio_path,
-                voice=config.TTS_VOICE,
-                rate=config.TTS_RATE,
-                volume=config.TTS_VOLUME,
-            )
-        )
+        last_err: Exception | None = None
+        for attempt in range(1, 4):
+            try:
+                words = asyncio.run(
+                    _synthesize_edge_tts(
+                        text=full_text,
+                        audio_path=audio_path,
+                        voice=config.TTS_VOICE,
+                        rate=config.TTS_RATE,
+                        volume=config.TTS_VOLUME,
+                    )
+                )
+                last_err = None
+                break
+            except Exception as exc:
+                last_err = exc
+                print(f"[voice] edge-tts attempt {attempt}/3 failed: {exc}")
+                if attempt < 3:
+                    import time
+
+                    time.sleep(3 * attempt)
+        if last_err is not None:
+            raise last_err
 
     # Probe exact duration via ffmpeg stderr (no ffprobe dependency needed)
     from src.video import probe_audio_duration
