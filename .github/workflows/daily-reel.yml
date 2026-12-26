@@ -46,6 +46,7 @@ jobs:
       - name: Generate daily Reel (video + script + caption)
         env:
           BRAND_NAME: ${{ vars.BRAND_NAME || 'THE BUSINESS FILES' }}
+          CAPTION_CTA: ${{ vars.CAPTION_CTA || '📩 DM us to tell your business story to the world!' }}
           USE_ELEVENLABS: ${{ vars.USE_ELEVENLABS || 'false' }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || 'FmBhnvP58BK0vz65OOj7' }}
@@ -121,6 +122,7 @@ jobs:
         if: vars.PUBLISH_ENABLED == 'true' && github.event.inputs.skip_publish != 'true'
         env:
           PUBLISH_ENABLED: "true"
+          CAPTION_CTA: ${{ vars.CAPTION_CTA || '📩 DM us to tell your business story to the world!' }}
           PUBLIC_VIDEO_URL: ${{ steps.release.outputs.video_url }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}

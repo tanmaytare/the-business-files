@@ -9,6 +9,10 @@ ROOT_DIR = Path(__file__).resolve().parent
 load_dotenv(ROOT_DIR / ".env")
 
 BRAND_NAME = os.getenv("BRAND_NAME", "THE BUSINESS FILES").strip()
+CAPTION_CTA = os.getenv(
+    "CAPTION_CTA",
+    "📩 DM us to tell your business story to the world!",
+).strip()
 OUTPUT_DIR = ROOT_DIR / "output"
 DATA_DIR = ROOT_DIR / "data"
 ASSETS_DIR = ROOT_DIR / "assets"

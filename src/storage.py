@@ -145,9 +145,10 @@ def save_run_bundle(out_dir: Path, story: dict[str, Any], metadata: dict[str, An
 
     (out_dir / "script.md").write_text("\n".join(lines), encoding="utf-8")
 
-    # Caption & Hashtags
+    # Caption & Hashtags (includes brand-deal DM CTA)
     hashtags = " ".join(story.get("hashtags", []))
-    caption_text = f"{story['caption'].strip()}\n\n{hashtags}\n"
+    parts = [p for p in (story["caption"].strip(), config.CAPTION_CTA, hashtags) if p]
+    caption_text = "\n\n".join(parts) + "\n"
     (out_dir / "caption.txt").write_text(caption_text, encoding="utf-8")
 
     # Metadata JSON

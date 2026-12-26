@@ -28,6 +28,15 @@ def send_telegram_message(text: str) -> None:
         print(f"[notify] Telegram alert failed: {exc}")
 
 
+def _format_caption(story: dict[str, Any]) -> str:
+    """Build final caption with the brand-deal DM CTA and hashtags."""
+    base = (story.get("caption") or "").strip()
+    cta = config.CAPTION_CTA
+    hashtags = " ".join(story.get("hashtags", [])).strip()
+    parts = [p for p in (base, cta, hashtags) if p]
+    return "\n\n".join(parts)
+
+
 def publish_youtube_shorts(video_path: Path, story: dict[str, Any]) -> str:
     """Upload MP4 to YouTube Shorts via YouTube Data API v3 using OAuth2 refresh token."""
     if not all([config.YOUTUBE_CLIENT_ID, config.YOUTUBE_CLIENT_SECRET, config.YOUTUBE_REFRESH_TOKEN]):
@@ -47,9 +56,8 @@ def publish_youtube_shorts(video_path: Path, story: dict[str, Any]) -> str:
     token_resp.raise_for_status()
     access_token = token_resp.json()["access_token"]
 
-    hashtags = " ".join(story.get("hashtags", []))
     title = f"{story['title']} #Shorts"[:100]
-    description = f"{story['caption']}\n\n{hashtags}"
+    description = _format_caption(story)
 
     # 2) Initiate resumable upload
     init_resp = requests.post(
@@ -97,7 +105,7 @@ def publish_instagram_reels(public_video_url: str, story: dict[str, Any]) -> str
             "Missing Instagram secrets (META_ACCESS_TOKEN, INSTAGRAM_ACCOUNT_ID, PUBLIC_VIDEO_URL)."
         )
 
-    caption = f"{story['caption']}\n\n{' '.join(story.get('hashtags', []))}"
+    caption = _format_caption(story)
     base = f"https://graph.facebook.com/v27.0/{config.INSTAGRAM_ACCOUNT_ID}"
 
     # 1) Create REELS media container
@@ -170,7 +178,7 @@ def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
         )
 
     page_token = _resolve_page_access_token(config.META_ACCESS_TOKEN, config.FACEBOOK_PAGE_ID)
-    description = f"{story['caption']}\n\n{' '.join(story.get('hashtags', []))}"
+    description = _format_caption(story)
     base = f"https://graph.facebook.com/v27.0/{config.FACEBOOK_PAGE_ID}/video_reels"
 
     # 1) Start upload session
