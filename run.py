@@ -32,6 +32,8 @@ def main() -> int:
         if not latest_file.exists():
             raise RuntimeError("No output/latest.json found. Run generation first.")
         meta = json.loads(latest_file.read_text(encoding="utf-8"))
+        if not config.PUBLIC_VIDEO_URL and meta.get("public_video_url"):
+            config.PUBLIC_VIDEO_URL = meta["public_video_url"]
         reel_path = config.ROOT_DIR / meta["video_path"]
         story_stub = {
             "slug": meta["slug"],

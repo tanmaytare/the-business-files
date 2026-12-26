@@ -15,6 +15,14 @@ on:
         type: boolean
         required: false
         default: false
+      platforms:
+        description: "Optional comma-separated subset (e.g. youtube_shorts)"
+        required: false
+        default: ""
+      publish_only_tag:
+        description: "Optional existing Release tag to publish without regenerating"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -44,6 +52,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Generate daily Reel (video + script + caption)
+        if: github.event.inputs.publish_only_tag == ''
         env:
           BRAND_NAME: ${{ vars.BRAND_NAME || 'THE BUSINESS FILES' }}
           CAPTION_CTA: ${{ vars.CAPTION_CTA || '📩 DM us to tell your business story to the world!' }}
@@ -66,8 +75,46 @@ jobs:
             python run.py --no-publish
           fi
 
+      - name: Download existing Release package (publish-only mode)
+        if: github.event.inputs.publish_only_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.publish_only_tag }}"
+          SLUG="${TAG#reel-????-??-??-}"
+          mkdir -p "output/existing"
+          gh release download "$TAG" --dir "output/existing" --pattern "reel.mp4" --pattern "caption.txt" --clobber
+          TITLE=$(gh release view "$TAG" --json name --jq '.name | sub("^FILE [0-9]+: "; "")')
+          VIDEO_URL=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name=="reel.mp4") | .url')
+          python - "$SLUG" "$TITLE" "$VIDEO_URL" <<'PY'
+          import json, sys
+          from pathlib import Path
+          slug, title, video_url = sys.argv[1:4]
+          lines = [ln.strip() for ln in Path("output/existing/caption.txt").read_text(encoding="utf-8").splitlines() if ln.strip()]
+          hashtags = []
+          body_lines = []
+          for ln in lines:
+              if ln.startswith("#"):
+                  hashtags.extend(ln.split())
+              elif "DM us to tell your business story" in ln:
+                  continue
+              else:
+                  body_lines.append(ln)
+          meta = {
+              "episode_label": "EXISTING",
+              "slug": slug,
+              "title": title,
+              "caption": "\n\n".join(body_lines),
+              "hashtags": hashtags,
+              "video_path": "output/existing/reel.mp4",
+              "public_video_url": video_url,
+          }
+          Path("output/latest.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+          PY
+
       - name: Read generated episode metadata
         id: meta
+        if: github.event.inputs.publish_only_tag == ''
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
           import json
@@ -88,6 +135,7 @@ jobs:
           PY
 
       - name: Upload video package as workflow artifact
+        if: github.event.inputs.publish_only_tag == ''
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.meta.outputs.tag }}
@@ -102,6 +150,7 @@ jobs:
 
       - name: Create GitHub Release for easy review & download
         id: release
+        if: github.event.inputs.publish_only_tag == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -132,10 +181,15 @@ jobs:
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python run.py --publish-latest
+        run: |
+          if [ -n "${{ github.event.inputs.platforms }}" ]; then
+            python run.py --publish-latest --platforms "${{ github.event.inputs.platforms }}"
+          else
+            python run.py --publish-latest
+          fi
 
       - name: Commit updated history & publishing logs
-        if: always() && steps.meta.outputs.slug != ''
+        if: always() && (steps.meta.outputs.slug != '' || github.event.inputs.publish_only_tag != '')
         run: |
           git config user.name "The Business Files Bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
