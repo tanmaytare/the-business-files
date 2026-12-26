@@ -467,8 +467,8 @@ DO NOT repeat or closely overlap with any of these previously covered stories:
 Requirements:
 - Language: Natural, punchy Roman Hinglish (Hindi + English written in English letters, so Indian audiences love reading and listening to it).
 - Tone: Cinematic investigative documentary. Strong shocking hook in Scene 1.
-- Total narration length: 130 to 160 words (45–58 seconds spoken).
-- 6 to 7 scenes.
+- Total narration length: 150 to 175 words (48–56 seconds spoken at brisk documentary pace).
+- 6 to 7 scenes (never fewer than 6).
 - Every fact/number must be real and broadly verifiable (never fabricate exact numbers).
 - Provide clean English `visual_query` terms (3–6 words) for stock photo search.
 - Provide concise `headline` (3–5 words uppercase), `sublabel` (2–4 words uppercase), and optional short `stat` (like "₹4,700 CR", "2015", "80% → 0%").

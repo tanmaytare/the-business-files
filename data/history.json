@@ -68,5 +68,39 @@
     "file_size_mb": 10.12,
     "created_at_utc": "2026-12-26T11:30:13+00:00",
     "publishing": {}
+  },
+  {
+    "episode_label": "FILE 003",
+    "date": "2026-12-26",
+    "slug": "dominos-india-success-story",
+    "title": "How Domino's Conquered India with 30-Minute Delivery",
+    "category": "Business Success Stories",
+    "script_source": "gemini:gemini-2.5-flash",
+    "visual_sources": {
+      "unsplash": 4,
+      "pixabay": 0,
+      "pexels": 0,
+      "openverse": 0,
+      "wikimedia": 0,
+      "graphic": 1
+    },
+    "voice": "edge-tts",
+    "duration_seconds": 40.0,
+    "file_size_mb": 8.48,
+    "video_path": "output/2026-12-26_dominos-india-success-story/reel.mp4",
+    "publishing": {
+      "youtube_shorts": {
+        "status": "success",
+        "post_id_or_url": "https://youtube.com/shorts/Wm2MHDa14KM"
+      },
+      "instagram_reels": {
+        "status": "success",
+        "post_id_or_url": "18252659110314443"
+      },
+      "facebook_reels": {
+        "status": "failed",
+        "error": "403 Forbidden on video_reels (fixed logging + page token auto-resolve)"
+      }
+    }
   }
 ]

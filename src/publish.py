@@ -140,6 +140,28 @@ def publish_instagram_reels(public_video_url: str, story: dict[str, Any]) -> str
     return p_resp.json()["id"]
 
 
+def _check_resp(resp: requests.Response, label: str) -> None:
+    if not resp.ok:
+        raise RuntimeError(f"{label} HTTP {resp.status_code}: {resp.text[:400]}")
+
+
+def _resolve_page_access_token(token: str, page_id: str) -> str:
+    """If token is a User token, exchange it via /me/accounts for the matching Page token."""
+    try:
+        r = requests.get(
+            "https://graph.facebook.com/v27.0/me/accounts",
+            params={"fields": "id,access_token", "access_token": token},
+            timeout=20,
+        )
+        if r.ok:
+            for page in r.json().get("data", []):
+                if str(page.get("id")) == str(page_id) and page.get("access_token"):
+                    return page["access_token"]
+    except Exception:
+        pass
+    return token
+
+
 def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
     """Publish a Reel to a Facebook Page via Meta Graph API."""
     if not all([config.META_ACCESS_TOKEN, config.FACEBOOK_PAGE_ID, public_video_url]):
@@ -147,28 +169,29 @@ def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
             "Missing Facebook secrets (META_ACCESS_TOKEN, FACEBOOK_PAGE_ID, PUBLIC_VIDEO_URL)."
         )
 
+    page_token = _resolve_page_access_token(config.META_ACCESS_TOKEN, config.FACEBOOK_PAGE_ID)
     description = f"{story['caption']}\n\n{' '.join(story.get('hashtags', []))}"
     base = f"https://graph.facebook.com/v27.0/{config.FACEBOOK_PAGE_ID}/video_reels"
 
     # 1) Start upload session
     start_resp = requests.post(
         base,
-        data={"upload_phase": "start", "access_token": config.META_ACCESS_TOKEN},
+        data={"upload_phase": "start", "access_token": page_token},
         timeout=30,
     )
-    start_resp.raise_for_status()
+    _check_resp(start_resp, "FB start")
     video_id = start_resp.json()["video_id"]
 
     # 2) Provide hosted public video URL
     up_resp = requests.post(
         f"https://rupload.facebook.com/video-upload/v27.0/{video_id}",
         headers={
-            "Authorization": f"OAuth {config.META_ACCESS_TOKEN}",
+            "Authorization": f"OAuth {page_token}",
             "file_url": public_video_url,
         },
         timeout=120,
     )
-    up_resp.raise_for_status()
+    _check_resp(up_resp, "FB upload")
 
     # 3) Finish & publish
     fin_resp = requests.post(
@@ -178,11 +201,11 @@ def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
             "video_id": video_id,
             "video_state": "PUBLISHED",
             "description": description,
-            "access_token": config.META_ACCESS_TOKEN,
+            "access_token": page_token,
         },
         timeout=60,
     )
-    fin_resp.raise_for_status()
+    _check_resp(fin_resp, "FB finish")
     return video_id
 
 

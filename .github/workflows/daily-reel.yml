@@ -132,6 +132,7 @@ jobs:
         run: python run.py --publish-latest
 
       - name: Commit updated history & publishing logs
+        if: always() && steps.meta.outputs.slug != ''
         run: |
           git config user.name "The Business Files Bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
