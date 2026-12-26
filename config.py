@@ -37,9 +37,10 @@ ACCENT_RED = (214, 69, 69)
 TEXT_WHITE = (245, 247, 250)
 TEXT_MUTED = (165, 175, 192)
 
-# Voice settings (ElevenLabs primary if key set, free edge-tts fallback)
+# Voice settings (free edge-tts default; set USE_ELEVENLABS=true to opt into ElevenLabs API)
+USE_ELEVENLABS = os.getenv("USE_ELEVENLABS", "false").strip().lower() in {"1", "true", "yes"}
 ELEVENLABS_API_KEY = os.getenv("ELEVENLABS_API_KEY", "").strip()
-ELEVENLABS_VOICE_ID = os.getenv("ELEVENLABS_VOICE_ID", "FmBhnvP58BK0vz65OOj7").strip()  # Viraj (Hindi/Hinglish)
+ELEVENLABS_VOICE_ID = os.getenv("ELEVENLABS_VOICE_ID", "FmBhnvP58BK0vz65OOj7").strip()
 ELEVENLABS_MODEL_ID = os.getenv("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2").strip()
 TTS_VOICE = os.getenv("TTS_VOICE", "en-IN-PrabhatNeural").strip()
 TTS_RATE = os.getenv("TTS_RATE", "+22%").strip()

@@ -208,8 +208,8 @@ def generate_voiceover(
     words: list[dict[str, Any]] = []
     used_provider = "edge-tts"
 
-    # Prefer ElevenLabs (Viraj: FmBhnvP58BK0vz65OOj7) when ELEVENLABS_API_KEY is configured
-    if config.ELEVENLABS_API_KEY:
+    # Use ElevenLabs only when explicitly enabled via USE_ELEVENLABS=true
+    if config.USE_ELEVENLABS and config.ELEVENLABS_API_KEY:
         try:
             print(f"      Using ElevenLabs voice {config.ELEVENLABS_VOICE_ID} ({config.ELEVENLABS_MODEL_ID})")
             words = _synthesize_elevenlabs(

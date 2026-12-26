@@ -46,6 +46,7 @@ jobs:
       - name: Generate daily Reel (video + script + caption)
         env:
           BRAND_NAME: ${{ vars.BRAND_NAME || 'THE BUSINESS FILES' }}
+          USE_ELEVENLABS: ${{ vars.USE_ELEVENLABS || 'false' }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID || 'FmBhnvP58BK0vz65OOj7' }}
           ELEVENLABS_MODEL_ID: ${{ vars.ELEVENLABS_MODEL_ID || 'eleven_multilingual_v2' }}
