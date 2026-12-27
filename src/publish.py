@@ -170,12 +170,14 @@ def _resolve_page_access_token(token: str, page_id: str) -> str:
     return token
 
 
-def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
-    """Publish a Reel to a Facebook Page via Meta Graph API."""
-    if not all([config.META_ACCESS_TOKEN, config.FACEBOOK_PAGE_ID, public_video_url]):
+def publish_facebook_reels(video_path: Path, story: dict[str, Any]) -> str:
+    """Publish a Reel to a Facebook Page via Meta Graph API using direct binary upload + status check."""
+    if not all([config.META_ACCESS_TOKEN, config.FACEBOOK_PAGE_ID]):
         raise RuntimeError(
-            "Missing Facebook secrets (META_ACCESS_TOKEN, FACEBOOK_PAGE_ID, PUBLIC_VIDEO_URL)."
+            "Missing Facebook secrets (META_ACCESS_TOKEN, FACEBOOK_PAGE_ID)."
         )
+    if not video_path.exists():
+        raise RuntimeError(f"Video file not found for Facebook upload: {video_path}")
 
     page_token = _resolve_page_access_token(config.META_ACCESS_TOKEN, config.FACEBOOK_PAGE_ID)
     description = _format_caption(story)
@@ -188,18 +190,26 @@ def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
         timeout=30,
     )
     _check_resp(start_resp, "FB start")
-    video_id = start_resp.json()["video_id"]
+    start_data = start_resp.json()
+    video_id = start_data["video_id"]
+    upload_url = start_data.get("upload_url") or f"https://rupload.facebook.com/video-upload/v27.0/{video_id}"
 
-    # 2) Provide hosted public video URL
+    # 2) Direct binary upload (avoids Meta failing on external 302 redirect URLs like GitHub Releases)
+    video_bytes = video_path.read_bytes()
+    file_size = len(video_bytes)
     up_resp = requests.post(
-        f"https://rupload.facebook.com/video-upload/v27.0/{video_id}",
+        upload_url,
         headers={
             "Authorization": f"OAuth {page_token}",
-            "file_url": public_video_url,
+            "offset": "0",
+            "file_size": str(file_size),
+            "Content-Type": "application/octet-stream",
         },
-        timeout=120,
+        data=video_bytes,
+        timeout=180,
     )
-    _check_resp(up_resp, "FB upload")
+    _check_resp(up_resp, "FB binary upload")
+    print(f"[publish] facebook_reels upload response: {up_resp.text[:250]}")
 
     # 3) Finish & publish
     fin_resp = requests.post(
@@ -208,13 +218,39 @@ def publish_facebook_reels(public_video_url: str, story: dict[str, Any]) -> str:
             "upload_phase": "finish",
             "video_id": video_id,
             "video_state": "PUBLISHED",
+            "title": story["title"][:100],
             "description": description,
             "access_token": page_token,
         },
         timeout=60,
     )
     _check_resp(fin_resp, "FB finish")
-    return video_id
+    print(f"[publish] facebook_reels finish response: {fin_resp.text[:250]}")
+
+    # 4) Verify processing/publishing status (best-effort poll up to ~90s)
+    last_status = {}
+    for _ in range(18):
+        time.sleep(5)
+        st_resp = requests.get(
+            f"https://graph.facebook.com/v27.0/{video_id}",
+            params={"fields": "status", "access_token": page_token},
+            timeout=30,
+        )
+        if not st_resp.ok:
+            continue
+        last_status = st_resp.json().get("status", {})
+        pub_phase = (last_status.get("publishing_phase") or {}).get("status", "")
+        proc_phase = (last_status.get("processing_phase") or {}).get("status", "")
+        vid_status = last_status.get("video_status", "")
+        if "error" in (pub_phase, proc_phase, vid_status):
+            raise RuntimeError(f"FB processing failed for {video_id}: {last_status}")
+        if pub_phase == "complete" or vid_status == "ready":
+            print(f"[publish] facebook_reels status verified: {last_status}")
+            break
+    else:
+        print(f"[publish] facebook_reels latest status (still processing): {last_status}")
+
+    return f"https://www.facebook.com/reel/{video_id}"
 
 
 def publish_all(
@@ -237,7 +273,7 @@ def publish_all(
     targets = [
         ("youtube_shorts", lambda: publish_youtube_shorts(video_path, story)),
         ("instagram_reels", lambda: publish_instagram_reels(config.PUBLIC_VIDEO_URL, story)),
-        ("facebook_reels", lambda: publish_facebook_reels(config.PUBLIC_VIDEO_URL, story)),
+        ("facebook_reels", lambda: publish_facebook_reels(video_path, story)),
     ]
 
     for platform, fn in targets:
