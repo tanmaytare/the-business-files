@@ -45,10 +45,10 @@
         "updated_at": "2026-12-26T18:48:49+00:00"
       },
       "facebook_reels": {
-        "status": "success",
-        "post_id_or_url": "4702570706642644",
-        "error": "",
-        "updated_at": "2026-12-26T18:48:57+00:00"
+        "status": "failed",
+        "post_id_or_url": "",
+        "error": "FB start HTTP 400: {\"error\":{\"message\":\"API access blocked.\",\"type\":\"OAuthException\",\"code\":200,\"error_subcode\":5258005,\"fbtrace_id\":\"AE00-XzYUPgs9a7FoSMTGn6\"}}",
+        "updated_at": "2026-12-27T21:05:19+00:00"
       }
     }
   },
