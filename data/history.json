@@ -121,5 +121,60 @@
         "error": "403 Forbidden on video_reels (fixed logging + page token auto-resolve)"
       }
     }
+  },
+  {
+    "episode_label": "FILE 004",
+    "date": "2026-12-27",
+    "slug": "the-secret-formula-that-saved-kfc",
+    "title": "The Secret Formula That Saved KFC",
+    "category": "Company Secrets",
+    "caption": "KFC ki original recipe itni secure hai ki kisi employee ko bhi poori recipe nahi pata! Tag a friend jo KFC ka deewana hai.",
+    "hashtags": [
+      "#TheBusinessFiles",
+      "#BusinessStory",
+      "#KFC",
+      "#CompanySecrets",
+      "#StartupIndia",
+      "#Documentary",
+      "#FastFood"
+    ],
+    "script_source": "gemini:gemini-2.5-flash",
+    "visual_sources": {
+      "unsplash": 6,
+      "pixabay": 0,
+      "pexels": 0,
+      "openverse": 0,
+      "wikimedia": 0,
+      "graphic": 0
+    },
+    "voice": "edge-tts",
+    "duration_seconds": 40.37,
+    "video_path": "output/2026-12-27_the-secret-formula-that-saved-kfc/reel.mp4",
+    "thumbnail_path": "output/2026-12-27_the-secret-formula-that-saved-kfc/thumbnail.jpg",
+    "script_path": "output/2026-12-27_the-secret-formula-that-saved-kfc/script.md",
+    "caption_path": "output/2026-12-27_the-secret-formula-that-saved-kfc/caption.txt",
+    "subtitles_path": "output/2026-12-27_the-secret-formula-that-saved-kfc/subtitles.ass",
+    "file_size_mb": 8.2,
+    "created_at_utc": "2026-12-27T10:40:26+00:00",
+    "publishing": {
+      "youtube_shorts": {
+        "status": "success",
+        "post_id_or_url": "https://youtube.com/shorts/DImRu2xF72c",
+        "error": "",
+        "updated_at": "2026-12-27T10:40:35+00:00"
+      },
+      "instagram_reels": {
+        "status": "success",
+        "post_id_or_url": "17977123404190679",
+        "error": "",
+        "updated_at": "2026-12-27T10:41:11+00:00"
+      },
+      "facebook_reels": {
+        "status": "success",
+        "post_id_or_url": "1663516038430981",
+        "error": "",
+        "updated_at": "2026-12-27T10:41:18+00:00"
+      }
+    }
   }
 ]
