@@ -231,5 +231,60 @@
         "updated_at": "2026-12-28T12:14:24+00:00"
       }
     }
+  },
+  {
+    "episode_label": "FILE 006",
+    "date": "2026-12-29",
+    "slug": "coke-vs-pepsi-cola-wars",
+    "title": "The Cola Wars: Coke vs Pepsi",
+    "category": "Business Rivalries & Mysteries",
+    "caption": "Jab Pepsi ke paas aaya Coke ka secret formula, toh unhone jo kiya woh jaan kar hairan reh jaoge!",
+    "hashtags": [
+      "#TheBusinessFiles",
+      "#BusinessStory",
+      "#ColaWars",
+      "#CocaCola",
+      "#Pepsi",
+      "#BusinessMystery",
+      "#CorporateRivalry"
+    ],
+    "script_source": "gemini:gemini-2.5-flash",
+    "visual_sources": {
+      "unsplash": 5,
+      "pixabay": 0,
+      "pexels": 0,
+      "openverse": 0,
+      "wikimedia": 1,
+      "graphic": 0
+    },
+    "voice": "edge-tts",
+    "duration_seconds": 53.09,
+    "video_path": "output/2026-12-29_coke-vs-pepsi-cola-wars/reel.mp4",
+    "thumbnail_path": "output/2026-12-29_coke-vs-pepsi-cola-wars/thumbnail.jpg",
+    "script_path": "output/2026-12-29_coke-vs-pepsi-cola-wars/script.md",
+    "caption_path": "output/2026-12-29_coke-vs-pepsi-cola-wars/caption.txt",
+    "subtitles_path": "output/2026-12-29_coke-vs-pepsi-cola-wars/subtitles.ass",
+    "file_size_mb": 10.01,
+    "created_at_utc": "2026-12-29T11:32:49+00:00",
+    "publishing": {
+      "youtube_shorts": {
+        "status": "success",
+        "post_id_or_url": "https://youtube.com/shorts/VUB6KWlh40Y",
+        "error": "",
+        "updated_at": "2026-12-29T11:33:02+00:00"
+      },
+      "instagram_reels": {
+        "status": "failed",
+        "post_id_or_url": "",
+        "error": "400 Client Error: Bad Request for url: https://graph.facebook.com/v27.0/17841464925602496/media",
+        "updated_at": "2026-12-29T11:33:03+00:00"
+      },
+      "facebook_reels": {
+        "status": "failed",
+        "post_id_or_url": "",
+        "error": "FB start HTTP 400: {\"error\":{\"message\":\"API access blocked.\",\"type\":\"OAuthException\",\"code\":200,\"error_subcode\":5258005,\"fbtrace_id\":\"AlMmxHzR5Ufx0A3TnGDryE2\"}}",
+        "updated_at": "2026-12-29T11:33:03+00:00"
+      }
+    }
   }
 ]
