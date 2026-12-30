@@ -13,3 +13,6 @@ timestamp_utc,slug,title,platform,status,post_id_or_url,error
 2026-12-29T11:33:02+00:00,coke-vs-pepsi-cola-wars,The Cola Wars: Coke vs Pepsi,youtube_shorts,success,https://youtube.com/shorts/VUB6KWlh40Y,
 2026-12-29T11:33:03+00:00,coke-vs-pepsi-cola-wars,The Cola Wars: Coke vs Pepsi,instagram_reels,failed,,400 Client Error: Bad Request for url: https://graph.facebook.com/v27.0/17841464925602496/media
 2026-12-29T11:33:03+00:00,coke-vs-pepsi-cola-wars,The Cola Wars: Coke vs Pepsi,facebook_reels,failed,,"FB start HTTP 400: {""error"":{""message"":""API access blocked."",""type"":""OAuthException"",""code"":200,""error_subcode"":5258005,""fbtrace_id"":""AlMmxHzR5Ufx0A3TnGDryE2""}}"
+2026-12-30T11:10:08+00:00,how-acko-disrupts-insurance,How Acko Disrupts Insurance,youtube_shorts,success,https://youtube.com/shorts/dzq7Z1FRPzw,
+2026-12-30T11:10:08+00:00,how-acko-disrupts-insurance,How Acko Disrupts Insurance,instagram_reels,failed,,400 Client Error: Bad Request for url: https://graph.facebook.com/v27.0/17841464925602496/media
+2026-12-30T11:10:08+00:00,how-acko-disrupts-insurance,How Acko Disrupts Insurance,facebook_reels,failed,,"FB start HTTP 400: {""error"":{""message"":""API access blocked."",""type"":""OAuthException"",""code"":200,""error_subcode"":5258005,""fbtrace_id"":""AS3aGNuTHINgb1VMKeP5fqK""}}"
