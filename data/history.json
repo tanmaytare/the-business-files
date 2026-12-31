@@ -340,5 +340,60 @@
         "updated_at": "2026-12-30T11:10:08+00:00"
       }
     }
+  },
+  {
+    "episode_label": "FILE 008",
+    "date": "2026-12-31",
+    "slug": "the-10-billion-burger-blunder",
+    "title": "The $10 Billion Burger Blunder",
+    "category": "Billionaire Stories",
+    "caption": "Ek galat kadam aur billion-dollar empire pal bhar mein zero ho gaya. Yeh hai crypto ki sabse badi kahani!",
+    "hashtags": [
+      "#TheBusinessFiles",
+      "#BusinessStory",
+      "#BillionaireStories",
+      "#CryptoCrash",
+      "#SamBankmanFried",
+      "#FTX",
+      "#Documentary"
+    ],
+    "script_source": "gemini:gemini-2.5-flash",
+    "visual_sources": {
+      "unsplash": 6,
+      "pixabay": 0,
+      "pexels": 0,
+      "openverse": 0,
+      "wikimedia": 0,
+      "graphic": 0
+    },
+    "voice": "edge-tts",
+    "duration_seconds": 32.78,
+    "video_path": "output/2026-12-31_the-10-billion-burger-blunder/reel.mp4",
+    "thumbnail_path": "output/2026-12-31_the-10-billion-burger-blunder/thumbnail.jpg",
+    "script_path": "output/2026-12-31_the-10-billion-burger-blunder/script.md",
+    "caption_path": "output/2026-12-31_the-10-billion-burger-blunder/caption.txt",
+    "subtitles_path": "output/2026-12-31_the-10-billion-burger-blunder/subtitles.ass",
+    "file_size_mb": 6.96,
+    "created_at_utc": "2026-12-31T11:29:46+00:00",
+    "publishing": {
+      "youtube_shorts": {
+        "status": "success",
+        "post_id_or_url": "https://youtube.com/shorts/zWjPabqhLrs",
+        "error": "",
+        "updated_at": "2026-12-31T11:29:58+00:00"
+      },
+      "instagram_reels": {
+        "status": "failed",
+        "post_id_or_url": "",
+        "error": "400 Client Error: Bad Request for url: https://graph.facebook.com/v27.0/17841464925602496/media",
+        "updated_at": "2026-12-31T11:29:58+00:00"
+      },
+      "facebook_reels": {
+        "status": "failed",
+        "post_id_or_url": "",
+        "error": "FB start HTTP 400: {\"error\":{\"message\":\"API access blocked.\",\"type\":\"OAuthException\",\"code\":200,\"error_subcode\":5258005,\"fbtrace_id\":\"AKI3unWi3T7ZTNhscvho8-d\"}}",
+        "updated_at": "2026-12-31T11:29:58+00:00"
+      }
+    }
   }
 ]

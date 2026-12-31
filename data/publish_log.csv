@@ -16,3 +16,6 @@ timestamp_utc,slug,title,platform,status,post_id_or_url,error
 2026-12-30T11:10:08+00:00,how-acko-disrupts-insurance,How Acko Disrupts Insurance,youtube_shorts,success,https://youtube.com/shorts/dzq7Z1FRPzw,
 2026-12-30T11:10:08+00:00,how-acko-disrupts-insurance,How Acko Disrupts Insurance,instagram_reels,failed,,400 Client Error: Bad Request for url: https://graph.facebook.com/v27.0/17841464925602496/media
 2026-12-30T11:10:08+00:00,how-acko-disrupts-insurance,How Acko Disrupts Insurance,facebook_reels,failed,,"FB start HTTP 400: {""error"":{""message"":""API access blocked."",""type"":""OAuthException"",""code"":200,""error_subcode"":5258005,""fbtrace_id"":""AS3aGNuTHINgb1VMKeP5fqK""}}"
+2026-12-31T11:29:58+00:00,the-10-billion-burger-blunder,The $10 Billion Burger Blunder,youtube_shorts,success,https://youtube.com/shorts/zWjPabqhLrs,
+2026-12-31T11:29:58+00:00,the-10-billion-burger-blunder,The $10 Billion Burger Blunder,instagram_reels,failed,,400 Client Error: Bad Request for url: https://graph.facebook.com/v27.0/17841464925602496/media
+2026-12-31T11:29:58+00:00,the-10-billion-burger-blunder,The $10 Billion Burger Blunder,facebook_reels,failed,,"FB start HTTP 400: {""error"":{""message"":""API access blocked."",""type"":""OAuthException"",""code"":200,""error_subcode"":5258005,""fbtrace_id"":""AKI3unWi3T7ZTNhscvho8-d""}}"
