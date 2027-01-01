@@ -395,5 +395,60 @@
         "updated_at": "2026-12-31T11:29:58+00:00"
       }
     }
+  },
+  {
+    "episode_label": "FILE 009",
+    "date": "2027-01-01",
+    "slug": "how-mahesh-babu-built-mb-cinemas",
+    "title": "How Lijo Jose Pellissery and Producers Sold Film Rights Before Shooting",
+    "category": "Business Success Stories",
+    "caption": "Mahesh Babu sirf superstar nahi, ek brilliant business mastermind bhi hain! \n\nKya aapko pata tha unke pre-release business model ke baare mein? Comments mein batao!",
+    "hashtags": [
+      "#TheBusinessFiles",
+      "#BusinessStory",
+      "#MaheshBabu",
+      "#Tollywood",
+      "#BusinessMindset",
+      "#MovieBusiness",
+      "#SuccessStory"
+    ],
+    "script_source": "gemini:gemini-2.5-flash",
+    "visual_sources": {
+      "unsplash": 4,
+      "pixabay": 0,
+      "pexels": 0,
+      "openverse": 0,
+      "wikimedia": 1,
+      "graphic": 1
+    },
+    "voice": "edge-tts",
+    "duration_seconds": 46.34,
+    "video_path": "output/2027-01-01_how-mahesh-babu-built-mb-cinemas/reel.mp4",
+    "thumbnail_path": "output/2027-01-01_how-mahesh-babu-built-mb-cinemas/thumbnail.jpg",
+    "script_path": "output/2027-01-01_how-mahesh-babu-built-mb-cinemas/script.md",
+    "caption_path": "output/2027-01-01_how-mahesh-babu-built-mb-cinemas/caption.txt",
+    "subtitles_path": "output/2027-01-01_how-mahesh-babu-built-mb-cinemas/subtitles.ass",
+    "file_size_mb": 9.64,
+    "created_at_utc": "2027-01-01T11:43:41+00:00",
+    "publishing": {
+      "youtube_shorts": {
+        "status": "success",
+        "post_id_or_url": "https://youtube.com/shorts/oVd3cRHBkHg",
+        "error": "",
+        "updated_at": "2027-01-01T11:44:01+00:00"
+      },
+      "instagram_reels": {
+        "status": "failed",
+        "post_id_or_url": "",
+        "error": "400 Client Error: Bad Request for url: https://graph.facebook.com/v27.0/17841464925602496/media",
+        "updated_at": "2027-01-01T11:44:02+00:00"
+      },
+      "facebook_reels": {
+        "status": "failed",
+        "post_id_or_url": "",
+        "error": "FB start HTTP 400: {\"error\":{\"message\":\"API access blocked.\",\"type\":\"OAuthException\",\"code\":200,\"error_subcode\":5258005,\"fbtrace_id\":\"A1wE4zoPRzt9qE42rsPZqvN\"}}",
+        "updated_at": "2027-01-01T11:44:02+00:00"
+      }
+    }
   }
 ]
